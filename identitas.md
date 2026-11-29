@@ -1,6 +1,6 @@
 # Identitas Kelompok
 
-Nama Kelompok: Analitik Berita Online Indonesia
+Nama Kelompok: Analitik Berita Online Indonesia - 124
 
 | No | Nama Lengkap | NIM | Akun GitHub |
 |:--:|--------------|-----|-------------|
