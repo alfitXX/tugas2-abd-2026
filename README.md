@@ -37,7 +37,7 @@ Bukti: [profil data mentah (JSON)](data/profile_raw.json) dan [panduan dataset](
 |------|-------------|------------------------|
 | Phase 1 — Pitch & Architecture | Identitas, proposal, arsitektur, audit data mentah | Selesai (PR #1 merged) |
 | Phase 2 — Data Pipeline & Query Engine | DuckDB/Polars, Parquet, pemetaan kategori, analitik lanjutan, test, HF Datasets | Pipeline, model dan publikasi dataset terverifikasi lokal |
-| Phase 3 — Streamlit UI & Deploy | Filter, KPI, minimal enam grafik, minimal lima insight, GitHub Actions, Streamlit Cloud | Belum selesai |
+| Phase 3 — Streamlit UI & Deploy | Filter, KPI, minimal enam grafik, minimal lima insight, GitHub Actions, Streamlit Cloud | Dashboard lokal selesai; deployment menyusul |
 | Final Release & Presentasi | Dashboard production, README final, video 3–4 menit, tag v1.0 | Belum selesai |
 
 [Ketentuan dan rubrik resmi tugas (repository dosen)](https://github.com/UMM-GURU/tugas2-abd-2026/tree/main) tetap menjadi acuan milestone, minimal lima pull request yang digabungkan, CI, dan kontribusi nyata. Untuk pengerjaan individu, tidak membuat akun/review atau riwayat kontribusi palsu.
@@ -78,7 +78,7 @@ python -m ruff check src app.py --select=E9,F63,F7,F82
 python -m pytest -q
 ```
 
-`src/queries.py` sudah memuat query engine berita. `app.py` masih menggunakan template dosen. Akan disesuaikan pada Phase 2–3. Ikuti [tutorial deploy resmi](docs/tutorial_deploy.md) saat sampai tahap deployment.
+`src/queries.py` sudah memuat query engine berita. `app.py` sudah mengimplementasikan dashboard berita interaktif. Ikuti [tutorial deploy resmi](docs/tutorial_deploy.md) saat sampai tahap deployment.
 
 ## Hasil evaluasi aktual Phase 2B
 
@@ -99,6 +99,15 @@ Target model merupakan label lemah berdasarkan rubrik URL, bukan anotasi manual 
 Pengujian lokal: 17 passed, 5 warnings. Pembacaan dataset Hugging Face melalui DuckDB berhasil: 32.735 artikel dan 67.152 pasangan artikel-kata kunci.
 
 Dataset publik: [https://huggingface.co/datasets/fitokhan/indonesian-news-analytics-124](https://huggingface.co/datasets/fitokhan/indonesian-news-analytics-124)
+
+
+## Menjalankan dashboard
+
+Jalankan: python -m streamlit run app.py
+
+Validasi lokal Phase 3A: 23 pengujian berhasil.
+
+Dokumentasi: [Phase 3A](docs/phase3_dashboard.md).
 
 ## Tautan produk data
 
