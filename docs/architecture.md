@@ -3,7 +3,7 @@
 **Mata Kuliah:** Analisis Big Data  
 **Target Check-in:** Pertemuan 10 (Diumumkan Pertemuan 8, repositori dibagikan Pertemuan 9)  
 **Nama Tim:**   Analitik Berita Online Indonesia_124
-**Topik / Judul Produk Data:** Dashboard Analitik Berita Online Indonesia  
+**Topik / Judul Produk Data:** Dashboard Analitik Berita Online Indonesia
 
 ---
 
