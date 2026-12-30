@@ -43,7 +43,7 @@ Produk data ini dirancang sebagai dashboard interaktif untuk mengeksplorasi korp
 
 File CSV telah diperiksa hingga seluruh baris; SHA-256 sesuai snapshot sumber. Terdapat 441 isi artikel kosong, 160 URL gambar kosong, dan 10 ringkasan kosong. ID serta URL tidak kosong dan tidak berulang pada file mentah. Distribusi bulan UTC: Agustus 2018 satu artikel, Maret 2023 sebanyak 21.223, dan April 2023 sebanyak 11.511. Satu artikel 2018 akan diperiksa pada tahap pembersihan; tidak dihapus tanpa alasan.
 
-**Skala data:** syarat ukuran mentah >500 MB terpenuhi, tetapi payload kolom embedding menyumbang 86,12% byte CSV. Kolom itu tidak diperlukan untuk dashboard dan akan dibuang pada konversi agar output efisien. Ukuran Parquet dilaporkan setelah konversi; perlu konfirmasi dosen jika ukuran minimum juga diterapkan pada data olahan.
+**Skala data:** syarat ukuran mentah >500 MB terpenuhi, tetapi payload kolom embedding menyumbang 86,12% byte CSV. Kolom itu tidak diperlukan untuk dashboard dan akan dibuang pada konversi agar output efisien. Dua Parquet publik telah berukuran total 1.654.959 byte; perlu konfirmasi dosen jika ukuran minimum juga diterapkan pada data olahan.
 
 **Metadata kategori:** sumber berita dan waktu sudah tersedia, tetapi dataset tidak memiliki label rubrik eksplisit. Pada Phase 2, domain/subdomain dan segmen URL yang telah diperiksa akan digunakan untuk memetakan rubrik sumber (contohnya `bisnis.tempo.co`, `economy.okezone.com`, atau segmen `ekonomi` dan `nasional`). Aturan dan cakupannya didokumentasikan. Artikel yang tidak cocok menjadi tidak terpetakan; label rubrik asal bukan anotasi manual topik artikel.
 
@@ -84,26 +84,26 @@ Pemrosesan teks dan evaluasi model dilakukan offline. Aplikasi production membac
 - Melakukan transformasi data secara lazy atau pada hasil agregasi agar memori terjaga.
 - Tidak mengisi hari yang tidak teramati sebagai nol tanpa dasar. Grafik menampilkan tanggal teramati dan memberi penanda celah. Waktu UTC konsisten; jika ditampilkan sebagai WIB, zona waktu akan dilabeli jelas.
 
-### 4.3 Analitik lanjutan (rencana Phase 2)
+### 4.3 Analitik lanjutan (implementasi Phase 2)
 
 Membangun klasifikasi teks biner untuk rubrik ekonomi/bisnis vs nasional/berita umum, menggunakan label lemah yang diturunkan dari rubrik URL dengan aturan terdokumentasi. Label lain atau tidak terpetakan tidak digunakan sebagai target untuk eksperimen tersebut.
 
-- Masukan model: teks judul dan/atau isi yang tersedia, setelah normalisasi dan pembersihan; URL, nama portal, label rubrik, dan metadata yang secara langsung menentukan label tidak digunakan sebagai fitur.
+- Masukan model: hanya teks judul yang tersedia, setelah normalisasi dan pembersihan; URL, nama portal, label rubrik, dan metadata yang secara langsung menentukan label tidak digunakan sebagai fitur.
 - TF-IDF berdimensi terbatas dan Logistic Regression sebagai model awal, dibandingkan dengan baseline kelas mayoritas; pemrosesan sparse untuk hemat memori.
 - Bagi data latih dan uji secara stratified dengan seed tercatat setelah pemeriksaan artikel mirip; bila cakupan kelas memungkinkan, evaluasi tambahan pada portal yang ditahan agar pengaruh gaya portal dapat diperiksa.
 - TF-IDF di-fit hanya pada data latih. Laporkan distribusi kelas, jumlah data, accuracy, precision, recall, macro-F1, dan confusion matrix pada data uji.
 - Hasil evaluasi mengukur kesesuaian dengan label lemah rubrik sumber, bukan kebenaran topik hasil anotasi manusia. Tidak mengklaim akurasi yang belum diukur.
 
-Kata kunci dihitung secara offline dengan pembersihan teks, stopword Indonesia, dan agregasi frekuensi dokumen, lalu disimpan ke Parquet. Mengingat cakupan waktu terbatas dan tidak kontinu, forecasting jangka panjang tidak dipilih sebagai analitik utama.
+Kata kunci dihitung secara offline dengan kosakata tematik tetap (27 istilah), pencocokan batas kata, deduplikasi pasangan ID–kata kunci dan agregasi frekuensi dokumen, lalu disimpan ke Parquet. Mengingat cakupan waktu terbatas dan tidak kontinu, forecasting jangka panjang tidak dipilih sebagai analitik utama.
 
 ### 4.4 Optimasi memori, caching, dan publikasi
 
 - Raw CSV dan embedding tidak dimuat oleh Streamlit. DuckDB digunakan sebagai engine agregasi, dengan hasil kueri berukuran terbatas; Polars digunakan setelah agregasi.
-- Gunakan `@st.cache_data` untuk hasil kueri dengan filter sebagai bagian kunci cache, dan resource koneksi yang dikelola dengan aman (hindari transaksi paralel pada satu koneksi).
+- Gunakan `@st.cache_data` untuk agregat kueri dengan filter dan URI sebagai kunci cache, TTL satu jam serta jumlah cache terbatas. Satu koneksi DuckDB per kelompok kueri ditutup setelah hasil didapat.
 - Simpan raw CSV lokal dan Parquet olahan pada Hugging Face Datasets; aplikasi cloud membaca melalui `hf://`. Tidak menyimpan token pada repository.
 - Batasi data yang dipublikasikan pada metadata yang perlu, tautan sumber, fitur turunan dan agregat. Teks lengkap, embedding, data pribadi yang tidak perlu, serta token tidak dipublikasikan.
 
-## 5. Rencana Dashboard
+## 5. Dashboard yang diimplementasikan
 
 - **Filter sidebar:** portal, rentang tanggal, kategori, dan pemilihan kata kunci yang telah diproses offline.
 - **KPI:** artikel terfilter, jumlah portal, rata-rata panjang artikel yang isinya tersedia, dan jumlah hari teramati.
@@ -139,4 +139,14 @@ Pengerjaan individu sesuai ketentuan rubrik; ketiga peran dipegang oleh mahasisw
 
 ## 8. Status checkpoint
 
-Phase 1 mencakup identitas, pitch, arsitektur, sumber, dan audit data mentah. Hasil audit dan test profil tersedia di repo. Pipeline konversi, query engine berita, model, dashboard, deployment, insight final, dan video merupakan tahapan lanjutan, bukan hasil yang sudah selesai.
+Phase 1 (PR #1) mencakup identitas, pitch, arsitektur, sumber, dan audit data mentah. Phase 2A dan 2B (PR #2–3) menghasilkan pipeline, query engine, evaluasi model dan dataset publik. Phase 3A dan 3B (PR #4–5) menghasilkan dashboard, deployment, konfigurasi dependensi dan keep-alive. Seluruh lima PR telah merged. Dashboard live: [Streamlit](https://indonesian-news-analytics-124.streamlit.app/). Dataset: [Hugging Face olahan](https://huggingface.co/datasets/fitokhan/indonesian-news-analytics-124).
+
+## 9. Hasil aktual
+
+- Data: 32.735 artikel bersih dan 67.152 pasangan ID–kata kunci; 0 metadata invalid/dedup ID/URL; 441 artikel dengan isi kosong.
+- Model: 28.302 judul layak eksperimen, train 22.641 dan test 5.661; accuracy 86,89%, macro-F1 85,36%, baseline mayoritas macro-F1 40,69%.
+- Holdout CNN Indonesia: accuracy 91,07%, macro-F1 88,51%. Label lemah dan hasil eksperimen offline tidak dipengaruhi filter dashboard.
+- Dashboard membaca langsung dua Parquet publik melalui URI `hf://`. Caching menyimpan agregat kueri, bukan CSV atau model.
+- Test: 23 lulus lokal; CI PR #5 lulus. Docker build berhasil dan dashboard dibuka melalui container. Keep-alive manual sukses (run 52720240919).
+- Insight final disajikan di [README utama](../README.md#insight-utama).
+- Video dan rilis v1.0 diselesaikan setelah pengujian akses tautan video.

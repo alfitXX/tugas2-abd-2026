@@ -52,25 +52,20 @@ Eksperimen pembanding telah dilakukan dari proyeksi ID, portal, judul, dan dua k
 
 Hasil aktual project dapat sedikit berbeda karena versi library, dan harus dibaca dari `data/model_metrics.json` hasil eksekusi pengguna. Tidak mengkomit nilai pembanding sebagai hasil resmi pipeline.
 
-## Hasil evaluasi aktual Phase 2B
-
-Model: TF-IDF + Logistic Regression, klasifikasi dua rubrik berita.
+## Hasil aktual dari eksperimen project
 
 | Metrik | Hasil |
 |---|---:|
-| Data latih | 22.641 |
-| Data uji | 5.661 |
+| Baris layak setelah deduplikasi | 28.302 |
+| Train | 22.641 |
+| Test | 5.661 |
 | Accuracy | 86,89% |
 | Macro-F1 | 85,36% |
 | Macro-F1 baseline mayoritas | 40,69% |
 | Accuracy holdout CNN Indonesia | 91,07% |
 | Macro-F1 holdout CNN Indonesia | 88,51% |
 
-Target model merupakan label lemah berdasarkan rubrik URL, bukan anotasi manual topik. Evaluasi lengkap dan versi library tercatat dalam laporan model JSON.
-
-Pengujian lokal: 17 passed, 5 warnings. Pembacaan dataset Hugging Face melalui DuckDB berhasil: 32.735 artikel dan 67.152 pasangan artikel-kata kunci.
-
-Dataset publik: [https://huggingface.co/datasets/fitokhan/indonesian-news-analytics-124](https://huggingface.co/datasets/fitokhan/indonesian-news-analytics-124)
+Hasil resmi di [data/model_metrics.json](../data/model_metrics.json), bukan angka eksperimen referensi. Dua Parquet publik berhasil dibaca menggunakan DuckDB: 32.735 artikel dan 67.152 pasangan kata kunci. Model disimpan lokal dan tidak dilatih ulang pada dashboard.
 
 ## Publikasi Hugging Face Datasets
 
@@ -91,21 +86,20 @@ hf auth login
 hf auth whoami
 ```
 
-Setelah mengetahui username sendiri, gunakan ID dataset `USERNAME/indonesian-news-analytics-124` (ganti USERNAME dengan username Hugging Face sungguhan). Unggah hanya folder staging:
+Setelah mengetahui username sendiri, gunakan ID dataset `fitokhan/indonesian-news-analytics-124` (ID repo milik project). Unggah hanya folder staging:
 
 ```powershell
-hf upload USERNAME/indonesian-news-analytics-124 data/processed/hf_publish . --repo-type dataset --commit-message "Publish derived news metadata and keyword index"
+hf upload fitokhan/indonesian-news-analytics-124 data/processed/hf_publish . --repo-type dataset --commit-message "Publish derived news metadata and keyword index"
 ```
 
-CLI dapat membuat repo jika belum ada; pastikan dataset dimaksudkan untuk akses publik penilaian dan periksa halaman serta skema file setelah upload. Dataset card memuat sumber, lisensi, perubahan, batasan, dan konfigurasi viewer. URL publik baru dicantumkan pada README setelah upload terverifikasi.
+CLI dapat membuat repo jika belum ada; pastikan dataset dimaksudkan untuk akses publik penilaian dan periksa halaman serta skema file setelah upload. Dataset card memuat sumber, lisensi, perubahan, batasan, dan konfigurasi viewer. URL publik yang telah terverifikasi: [fitokhan/indonesian-news-analytics-124](https://huggingface.co/datasets/fitokhan/indonesian-news-analytics-124).
 
 ## Checklist akhir Phase 2
 
 - [x] Train dan test model pada data olahan lokal; tidak ada overlap judul kanonis.
 - [x] Catat hasil aktual beserta versi dan baseline.
-- [x] Semua test lokal lulus (17 passed).
-- [ ] Verifikasi CI setelah merge.
+- [x] Semua test lokal dan CI lulus.
 - [x] Dataset olahan di Hugging Face dapat diakses dan dua file publik sesuai whitelist.
 - [x] Link dataset olahan di README dan data/README.md.
-- [ ] Commit agregat evaluasi, dokumentasi, skrip dan test; tanpa raw/Parquet/model/token.
-- [ ] Push branch dan merge Pull Request Phase 2B.
+- [x] Commit agregat evaluasi, dokumentasi, skrip dan test; tanpa raw/Parquet/model/token.
+- [x] Push branch dan merge Pull Request Phase 2B.

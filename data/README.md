@@ -19,7 +19,7 @@
 
 Hash CSV yang diperiksa sama dengan hash pada halaman file sumber. Hasil audit yang dapat direproduksi tersimpan pada [profile_raw.json](profile_raw.json).
 
-Syarat ukuran data mentah >500 MB terpenuhi oleh file tersebut. Namun, nilai string embedding mengandung sekitar 635,51 MB payload (86,12% dari byte CSV), sehingga ukuran output Parquet yang benar-benar dipakai dashboard akan dilaporkan tersendiri pada Phase 2. Jika penilaian mensyaratkan ukuran olahan >500 MB, perlu konfirmasi dosen. Tidak menggelembungkan data atau menggandakan baris untuk memenuhi ukuran.
+Syarat ukuran data mentah >500 MB terpenuhi oleh file tersebut. Namun, nilai string embedding mengandung sekitar 635,51 MB payload (86,12% dari byte CSV), sehingga ukuran output Parquet yang benar-benar dipakai dashboard adalah 1.654.959 byte (1,65 MB). Jika penilaian mensyaratkan ukuran olahan >500 MB, perlu konfirmasi dosen. Tidak menggelembungkan data atau menggandakan baris untuk memenuhi ukuran.
 
 ## 2. Distribusi sumber dan kualitas data mentah
 
@@ -82,7 +82,7 @@ Jangan gunakan `data_with_nomic_embeddings.csv`: skema berbeda dan audit ini dib
 | updated_at | Waktu perubahan | Tidak dipakai |
 | summary | Ringkasan dari sumber | Opsional pada analisis lokal; bukan keluaran redaksi yang telah diverifikasi |
 
-Fitur turunan yang direncanakan: `kategori` (rubrik portal berdasarkan domain/segmen URL yang terverifikasi), `panjang_kata` (token teks; null jika isi tidak tersedia), serta hasil pengolahan kata kunci dan klasifikasi offline. Kategori yang tidak dapat dipetakan diberi label tidak terpetakan, bukan diisi secara acak.
+Fitur turunan yang dihasilkan: `kategori` (rubrik portal berdasarkan domain/segmen URL yang terverifikasi), `panjang_kata` (token teks; null jika isi tidak tersedia), serta hasil pengolahan kata kunci dan klasifikasi offline. Kategori yang tidak dapat dipetakan diberi label tidak terpetakan, bukan diisi secara acak.
 
 
 ## 5. Pipeline Phase 2A
@@ -103,8 +103,8 @@ Skrip memeriksa SHA-256 file sumber, membaca CSV dengan DuckDB, hanya memilih ko
 
 | Output | Peruntukan |
 |--------|------------|
-| `data/processed/berita.parquet` | Metadata artikel dan fitur turunan; kandidat dataset publik |
-| `data/processed/kata_kunci.parquet` | Pasangan ID dan kata kunci tematik, unik per artikel; kandidat dataset publik |
+| `data/processed/berita.parquet` | Metadata artikel dan fitur turunan; dataset publik di Hugging Face |
+| `data/processed/kata_kunci.parquet` | Pasangan ID dan kata kunci tematik, unik per artikel; dataset publik di Hugging Face |
 | `data/processed/berita_teks_lokal.parquet` | Judul dan isi untuk analisis/model lokal; **dilarang dipublikasikan** |
 | `data/profile_processed.json` | Ringkasan audit dan ukuran output setelah pipeline berhasil; boleh di-commit |
 
@@ -124,7 +124,7 @@ Skrip memeriksa SHA-256 file sumber, membaca CSV dengan DuckDB, hanya memilih ko
 
 Pemetaan kategori, penanganan kualitas data, dan API kueri dijelaskan di [dokumen pipeline](../docs/phase2_pipeline.md).
 
-**Status:** Pipeline, pelatihan model, dan publikasi Hugging Face telah berhasil diverifikasi. Deployment Streamlit dilanjutkan pada Phase 3. Jangan commit file CSV, ZIP, Parquet, database sementara, atau token.
+**Status:** Pipeline, pelatihan model, publikasi Hugging Face, pembacaan DuckDB dan deployment sudah terverifikasi. Jangan commit file CSV, ZIP, Parquet, database sementara, atau token.
 
 ## 6. Phase 2B: pelatihan model dan publikasi
 
@@ -132,8 +132,16 @@ Pelatihan klasifikasi rubrik berjalan offline memakai hanya judul dari Parquet t
 
 Paket publik dibuat memakai `python src/prepare_hf_dataset.py`. Hanya file `data/berita.parquet`, `data/kata_kunci.parquet`, dan dataset card yang boleh diunggah dari folder `data/processed/hf_publish`. Dataset card sumber ada di [docs/hf_dataset_card.md](../docs/hf_dataset_card.md).
 
-Dataset olahan telah dipublikasikan: [https://huggingface.co/datasets/fitokhan/indonesian-news-analytics-124](https://huggingface.co/datasets/fitokhan/indonesian-news-analytics-124).
+Dataset yang dipublikasikan: [fitokhan/indonesian-news-analytics-124](https://huggingface.co/datasets/fitokhan/indonesian-news-analytics-124). Pembacaan DuckDB via hf:// telah diverifikasi pada laptop dan deployment.
 
-Verifikasi DuckDB melalui URI hf:// berhasil membaca 32.735 artikel dan 67.152 pasangan artikel-kata kunci.
+## 7. Audit output aktual
 
-Ukuran total kedua Parquet publik: 1.654.959 byte.
+| Berkas | Baris / unit | Ukuran (byte) | Akses |
+|---|---:|---:|---|
+| berita.parquet | 32.735 artikel | 1.487.226 | Publik |
+| kata_kunci.parquet | 67.152 pasangan artikel–kata kunci | 167.733 | Publik |
+| berita_teks_lokal.parquet | 32.735 artikel | 24.639.508 | Lokal saja |
+
+Jumlah baris input dan metadata bersih sama (32.735); tidak ada metadata invalid atau duplikat ID/URL yang dibuang. 441 artikel tidak memiliki isi terukur dan dipertahankan pada metadata dengan panjang kata NULL. Pemetaan rubrik menghasilkan 1.446 label tidak terpetakan. Lihat [profile_processed.json](profile_processed.json) dan [model_metrics.json](model_metrics.json).
+
+Dashboard live: [indonesian-news-analytics-124.streamlit.app](https://indonesian-news-analytics-124.streamlit.app/).
