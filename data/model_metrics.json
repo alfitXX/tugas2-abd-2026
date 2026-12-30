@@ -1,0 +1,273 @@
+{
+  "task": "binary_weak_rubric_classification",
+  "labels": [
+    "ekonomi_bisnis",
+    "nasional_umum"
+  ],
+  "ground_truth": "Label lemah rubrik URL asal, bukan anotasi manual topik.",
+  "input_feature": "Judul ternormalisasi saja; URL, portal, tanggal, rubrik tidak masuk fitur.",
+  "source_sha256": "cdde95f6de7c2f6a2af5d52df532f934f5ddb7381a59b3d1f99e7a475deadcbb",
+  "software": {
+    "scikit_learn": "1.10.0",
+    "numpy": "2.6.0",
+    "pyarrow": "26.0.1"
+  },
+  "random_seed": 42,
+  "split_strategy": "Stratified 80/20 setelah deduplikasi judul kanonis; model tidak dituning pada test.",
+  "model_config": {
+    "algorithm": "TF-IDF + Logistic Regression",
+    "ngram_range": [
+      1,
+      2
+    ],
+    "max_features": 20000,
+    "min_df": 2,
+    "sublinear_tf": true,
+    "class_weight": "balanced",
+    "solver": "liblinear",
+    "C": 1.0,
+    "max_iter": 1000
+  },
+  "data_preparation": {
+    "input_rows": 32735,
+    "selected_target_rows": 28494,
+    "non_target_rows": 4241,
+    "empty_normalized_title_rows": 0,
+    "conflicting_title_rows_removed": 57,
+    "duplicate_same_label_rows_removed": 135,
+    "eligible_rows": 28302,
+    "class_counts": {
+      "ekonomi_bisnis": 8889,
+      "nasional_umum": 19413
+    }
+  },
+  "stratified_holdout": {
+    "train_rows": 22641,
+    "test_rows": 5661,
+    "train_class_counts": {
+      "ekonomi_bisnis": 7111,
+      "nasional_umum": 15530
+    },
+    "test_class_counts": {
+      "ekonomi_bisnis": 1778,
+      "nasional_umum": 3883
+    },
+    "train_source_counts": {
+      "cnbcindonesia": 3757,
+      "cnnindonesia": 2985,
+      "jawapos": 793,
+      "kumparan": 4083,
+      "okezone": 4904,
+      "suara": 3205,
+      "tempo": 2914
+    },
+    "test_source_counts": {
+      "cnbcindonesia": 914,
+      "cnnindonesia": 721,
+      "jawapos": 205,
+      "kumparan": 995,
+      "okezone": 1329,
+      "suara": 780,
+      "tempo": 717
+    },
+    "canonical_title_overlap": 0,
+    "vocabulary_size": 20000,
+    "model": {
+      "accuracy": 0.8689277512806924,
+      "macro_f1": 0.8535762779502598,
+      "classification_report": {
+        "ekonomi_bisnis": {
+          "precision": 0.7526829268292683,
+          "recall": 0.8678290213723284,
+          "f1-score": 0.8061650992685475,
+          "support": 1778.0
+        },
+        "nasional_umum": {
+          "precision": 0.9349210744945998,
+          "recall": 0.8694308524336853,
+          "f1-score": 0.9009874566319722,
+          "support": 3883.0
+        },
+        "accuracy": 0.8689277512806924,
+        "macro avg": {
+          "precision": 0.843802000661934,
+          "recall": 0.8686299369030068,
+          "f1-score": 0.8535762779502598,
+          "support": 5661.0
+        },
+        "weighted avg": {
+          "precision": 0.8776839385559035,
+          "recall": 0.8689277512806924,
+          "f1-score": 0.8712057658720059,
+          "support": 5661.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          1543,
+          235
+        ],
+        [
+          507,
+          3376
+        ]
+      ]
+    },
+    "majority_baseline": {
+      "accuracy": 0.68592121533298,
+      "macro_f1": 0.40685247275775355,
+      "classification_report": {
+        "ekonomi_bisnis": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 1778.0
+        },
+        "nasional_umum": {
+          "precision": 0.68592121533298,
+          "recall": 1.0,
+          "f1-score": 0.8137049455155071,
+          "support": 3883.0
+        },
+        "accuracy": 0.68592121533298,
+        "macro avg": {
+          "precision": 0.34296060766649,
+          "recall": 0.5,
+          "f1-score": 0.40685247275775355,
+          "support": 5661.0
+        },
+        "weighted avg": {
+          "precision": 0.4704879136438724,
+          "recall": 0.68592121533298,
+          "f1-score": 0.5581374851504529,
+          "support": 5661.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          0,
+          1778
+        ],
+        [
+          0,
+          3883
+        ]
+      ]
+    }
+  },
+  "portal_holdout": {
+    "status": "completed",
+    "held_out_source": "cnnindonesia",
+    "train_rows": 24596,
+    "test_rows": 3706,
+    "train_class_counts": {
+      "ekonomi_bisnis": 7832,
+      "nasional_umum": 16764
+    },
+    "test_class_counts": {
+      "ekonomi_bisnis": 1057,
+      "nasional_umum": 2649
+    },
+    "train_source_counts": {
+      "cnbcindonesia": 4671,
+      "jawapos": 998,
+      "kumparan": 5078,
+      "okezone": 6233,
+      "suara": 3985,
+      "tempo": 3631
+    },
+    "test_source_counts": {
+      "cnnindonesia": 3706
+    },
+    "canonical_title_overlap": 0,
+    "vocabulary_size": 20000,
+    "model": {
+      "accuracy": 0.9106853750674582,
+      "macro_f1": 0.8850926449367169,
+      "classification_report": {
+        "ekonomi_bisnis": {
+          "precision": 0.9033333333333333,
+          "recall": 0.7691579943235572,
+          "f1-score": 0.8308635666836995,
+          "support": 1057.0
+        },
+        "nasional_umum": {
+          "precision": 0.9130434782608695,
+          "recall": 0.9671574178935447,
+          "f1-score": 0.9393217231897342,
+          "support": 2649.0
+        },
+        "accuracy": 0.9106853750674582,
+        "macro avg": {
+          "precision": 0.9081884057971015,
+          "recall": 0.868157706108551,
+          "f1-score": 0.8850926449367169,
+          "support": 3706.0
+        },
+        "weighted avg": {
+          "precision": 0.9102740170659408,
+          "recall": 0.9106853750674582,
+          "f1-score": 0.9083880287950017,
+          "support": 3706.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          813,
+          244
+        ],
+        [
+          87,
+          2562
+        ]
+      ]
+    },
+    "majority_baseline": {
+      "accuracy": 0.7147868321640583,
+      "macro_f1": 0.4168371361132966,
+      "classification_report": {
+        "ekonomi_bisnis": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 1057.0
+        },
+        "nasional_umum": {
+          "precision": 0.7147868321640583,
+          "recall": 1.0,
+          "f1-score": 0.8336742722265932,
+          "support": 2649.0
+        },
+        "accuracy": 0.7147868321640583,
+        "macro avg": {
+          "precision": 0.3573934160820291,
+          "recall": 0.5,
+          "f1-score": 0.4168371361132966,
+          "support": 3706.0
+        },
+        "weighted avg": {
+          "precision": 0.5109202154351296,
+          "recall": 0.7147868321640583,
+          "f1-score": 0.5958993921015233,
+          "support": 3706.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          0,
+          1057
+        ],
+        [
+          0,
+          2649
+        ]
+      ]
+    }
+  },
+  "limitations": [
+    "Rubrik URL adalah label lemah; metrik bukan validasi manual semantik/topik.",
+    "Deduplikasi judul kanonis mengurangi kebocoran identik; judul paraphrase/kemiripan isi dapat tersisa.",
+    "Tidak mencakup seluruh rubrik atau seluruh media Indonesia.",
+    "Model dan vocabulary disimpan lokal; tidak dipublikasikan."
+  ]
+}

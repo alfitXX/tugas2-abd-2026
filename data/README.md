@@ -124,4 +124,16 @@ Skrip memeriksa SHA-256 file sumber, membaca CSV dengan DuckDB, hanya memilih ko
 
 Pemetaan kategori, penanganan kualitas data, dan API kueri dijelaskan di [dokumen pipeline](../docs/phase2_pipeline.md).
 
-**Status:** kode pipeline dan query engine sudah disiapkan, tetapi angka Parquet harus berasal dari eksekusi CSV asli dan test yang berhasil. Hasil model, publikasi Hugging Face, dan deployment belum dinyatakan selesai. Jangan commit file CSV, ZIP, Parquet, database sementara, atau token.
+**Status:** Pipeline, pelatihan model, dan publikasi Hugging Face telah berhasil diverifikasi. Deployment Streamlit dilanjutkan pada Phase 3. Jangan commit file CSV, ZIP, Parquet, database sementara, atau token.
+
+## 6. Phase 2B: pelatihan model dan publikasi
+
+Pelatihan klasifikasi rubrik berjalan offline memakai hanya judul dari Parquet teks lokal. Jalankan `python src/train_model.py`; hasil agregat berada di `data/model_metrics.json`, model disimpan lokal dan tidak dipublikasikan. Metode dan pembanding dijelaskan di [Phase 2B](../docs/phase2_model.md).
+
+Paket publik dibuat memakai `python src/prepare_hf_dataset.py`. Hanya file `data/berita.parquet`, `data/kata_kunci.parquet`, dan dataset card yang boleh diunggah dari folder `data/processed/hf_publish`. Dataset card sumber ada di [docs/hf_dataset_card.md](../docs/hf_dataset_card.md).
+
+Dataset olahan telah dipublikasikan: [https://huggingface.co/datasets/fitokhan/indonesian-news-analytics-124](https://huggingface.co/datasets/fitokhan/indonesian-news-analytics-124).
+
+Verifikasi DuckDB melalui URI hf:// berhasil membaca 32.735 artikel dan 67.152 pasangan artikel-kata kunci.
+
+Ukuran total kedua Parquet publik: 1.654.959 byte.
