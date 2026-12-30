@@ -1,0 +1,27 @@
+# Keep data, credentials, local environments and generated files outside the image.
+.git
+.github
+.venv
+venv
+env
+.env
+.env.*
+.streamlit/secrets.toml
+data/raw
+data/processed
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/.ipynb_checkpoints
+**/*.pyc
+**/*.csv
+**/*.parquet
+**/*.zip
+**/*.tar.gz
+**/*.joblib
+**/*.pkl
+**/*.pickle
+**/*.duckdb
+**/*.db
+**/*.sqlite
+**/*.sqlite3

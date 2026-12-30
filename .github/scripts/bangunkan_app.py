@@ -1,75 +1,99 @@
-"""Membuka dashboard Streamlit Community Cloud seperti pengunjung sungguhan.
+"""Visit the public Streamlit app and verify its default dashboard KPI.
 
-Dijalankan terjadwal oleh .github/workflows/jaga_app_aktif.yml agar aplikasi tidak tidur
-(Streamlit Community Cloud menidurkan aplikasi setelah sekitar 12 jam tanpa pengunjung).
-
-- Jika aplikasi sedang tidur, tombol "Yes, get this app back up!" diklik.
-- Skrip menunggu sampai antarmuka Streamlit benar-benar tampil. Permintaan HTTP biasa
-  (curl) tidak dihitung sebagai kunjungan, karena aplikasi baru berjalan saat browser
-  membuka koneksi WebSocket; karena itu dipakai browser headless (Playwright).
-- Keluar dengan kode 1 jika aplikasi gagal tampil, sehingga run di tab Actions berwarna
-  merah dan Maintainer mendapat email notifikasi.
-
-Uji lokal:
-    pip install playwright && python -m playwright install chromium
-    STREAMLIT_URL=https://nama-app.streamlit.app python .github/scripts/bangunkan_app.py
+Used by the existing scheduled workflow and manual workflow_dispatch.
+Public HF data should load without a token. Fail if the shell appears but
+the expected default dashboard is not ready.
 """
 
 import os
 import sys
 import time
 
-from playwright.sync_api import TimeoutError as PlaywrightTimeout
+from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import sync_playwright
 
 URL = os.environ.get("STREAMLIT_URL", "").strip()
-BATAS_DETIK = 180  # bangun dari tidur bisa butuh 1-2 menit
+BATAS_DETIK = 180
+JUDUL = "Dashboard Analitik Berita Online Indonesia"
+METRIK_AWAL = "32.735"
+TOMBOL_TIDUR = "Yes, get this app back up!"
 
 
 def aplikasi_tampil(page) -> bool:
-    """Antarmuka Streamlit tampil di halaman utama atau di dalam iframe aplikasi."""
-    return any(
-        not frame.is_detached() and frame.locator('[data-testid="stAppViewContainer"]').count() > 0
-        for frame in page.frames
-    )
+    """Require the project heading and actual initial KPI values, also in iframes."""
+    for frame in page.frames:
+        try:
+            if frame.is_detached():
+                continue
+            heading = frame.get_by_role("heading", name=JUDUL, exact=True)
+            metrics = frame.locator('[data-testid="stMetric"]')
+            if (
+                heading.count() > 0
+                and heading.first.is_visible()
+                and metrics.count() >= 4
+                and metrics.first.get_by_text(METRIK_AWAL, exact=True).count() > 0
+                and metrics.first.get_by_text(METRIK_AWAL, exact=True).first.is_visible()
+                and frame.locator('[data-testid="stException"]').count() == 0
+            ):
+                return True
+        except PlaywrightError:
+            # An iframe can be replaced while the app wakes up.
+            continue
+    return False
+
+
+def bangunkan_jika_tidur(page):
+    for frame in page.frames:
+        try:
+            tombol = frame.get_by_role("button", name=TOMBOL_TIDUR, exact=True)
+            if tombol.count() > 0 and tombol.first.is_visible():
+                tombol.first.click(timeout=5_000)
+                print("Aplikasi sedang tidur. Permintaan untuk membangunkan dikirim.")
+                return True
+        except PlaywrightError:
+            continue
+    return False
 
 
 def main() -> int:
     if not URL:
-        print("Variabel STREAMLIT_URL belum diisi (Settings → Secrets and variables → Actions → Variables). Dilewati.")
+        print("Variabel STREAMLIT_URL belum diisi. Workflow dilewati.")
         return 0
+    if not URL.startswith("https://") or not URL.rstrip("/").endswith(".streamlit.app"):
+        print("STREAMLIT_URL harus berupa URL HTTPS publik *.streamlit.app tanpa path.")
+        return 1
 
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page()
-        print(f"Membuka {URL}")
-        page.goto(URL, wait_until="domcontentloaded", timeout=60_000)
-
-        tombol = page.get_by_role("button", name="Yes, get this app back up!")
         try:
-            tombol.wait_for(state="visible", timeout=15_000)
-            print("Aplikasi sedang tidur. Membangunkan ...")
-            tombol.click()
-        except PlaywrightTimeout:
-            print("Aplikasi tidak sedang tidur.")
-
-        mulai = time.time()
-        while time.time() - mulai < BATAS_DETIK:
-            if page.get_by_text("do not have access to this app or it does not exist").count() > 0:
-                print("URL salah, aplikasi dihapus, atau aplikasi privat. Pastikan aplikasi publik dan URL di variabel STREAMLIT_URL benar.")
-                browser.close()
-                return 1
-            if aplikasi_tampil(page):
-                print(f"Aplikasi tampil setelah {time.time() - mulai:.0f} detik.")
-                page.wait_for_timeout(10_000)  # biarkan sesi aktif sebentar agar tercatat sebagai kunjungan
-                browser.close()
-                return 0
-            page.wait_for_timeout(5_000)
-
-        page.screenshot(path="gagal_bangun.png", full_page=True)
-        print(f"Aplikasi tidak tampil dalam {BATAS_DETIK} detik. Periksa log di Manage app.")
-        browser.close()
-        return 1
+            print(f"Membuka {URL}")
+            page.goto(URL, wait_until="domcontentloaded", timeout=60_000)
+            mulai = time.monotonic()
+            while time.monotonic() - mulai < BATAS_DETIK:
+                bangunkan_jika_tidur(page)
+                if aplikasi_tampil(page):
+                    print(f"Dashboard dan KPI {METRIK_AWAL} artikel tampil setelah "
+                          f"{time.monotonic() - mulai:.0f} detik.")
+                    page.wait_for_timeout(10_000)
+                    return 0
+                if page.get_by_text("do not have access to this app or it does not exist").count() > 0:
+                    print("URL salah, aplikasi dihapus, atau aplikasi privat.")
+                    break
+                page.wait_for_timeout(5_000)
+            print("Dashboard/KPI belum tampil. Periksa log Streamlit Cloud dan akses Hugging Face.")
+            return 1
+        except PlaywrightError as exc:
+            print(f"Kunjungan dashboard gagal: {type(exc).__name__}")
+            return 1
+        finally:
+            # Capture the failed page for the workflow artifact, if possible.
+            if not aplikasi_tampil(page):
+                try:
+                    page.screenshot(path="gagal_bangun.png", full_page=True)
+                except PlaywrightError:
+                    pass
+            browser.close()
 
 
 if __name__ == "__main__":
