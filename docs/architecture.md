@@ -1,131 +1,142 @@
 # Dokumen Arsitektur & Pitch Proposal Produk Data (Phase 1)
 
 **Mata Kuliah:** Analisis Big Data  
-**Target Check-in:** Pertemuan 10 (Diumumkan Pertemuan 8, repositori dibagikan Pertemuan 9)  
-**Nama Tim:**   Analitik Berita Online Indonesia_124
-**Topik / Judul Produk Data:** Dashboard Analitik Berita Online Indonesia
-
----
+**Target Check-in:** Pertemuan 10  
+**Nama Tim:** Analitik Berita Online Indonesia - 124  
+**Topik / Judul Produk Data:** Dashboard Analitik Berita Online Indonesia  
+**Pelaksana:** Rizqullah Zuhayr Alfito Khan — 202310370311124 (@alfitXX)
 
 ## 1. Problem Statement & Sasaran Pengguna (The Pitch)
 
-### 1.1 Latar Belakang Masalah
-Setiap hari portal berita Indonesia menerbitkan ribuan artikel tentang politik, ekonomi, hukum, dan kehidupan sosial. Volume dan keragaman teks ini membuat pembaca sulit melihat gambaran besarnya: portal mana yang paling aktif, kapan lonjakan pemberitaan terjadi, dan isu apa yang sedang ramai dibicarakan. Membaca artikel satu per satu tidak mungkin dilakukan untuk menjawab pertanyaan tersebut.
+### 1.1 Latar belakang
 
-Produk data ini menyajikan korpus artikel dari tujuh portal berita sebagai dashboard interaktif. Pengguna dapat memilih portal, rentang tanggal, dan kata kunci, lalu langsung melihat tren volume pemberitaan, perbandingan antarportal, serta kata kunci yang dominan, tanpa mengolah data teks mentah yang besar secara manual.
+Portal berita Indonesia menerbitkan artikel dalam berbagai rubrik dan waktu. Membandingkan pola volume artikel, cakupan isu, dan perbedaan antarportal secara manual membutuhkan banyak waktu. Dataset teks juga memiliki kolom besar, sehingga pemrosesan dan pemuatan langsung seluruh CSV ke dalam dashboard tidak efisien.
 
-### 1.2 Target Pengguna (Target Audience)
-- **Mahasiswa dan peneliti media/komunikasi/NLP** yang membutuhkan eksplorasi cepat atas korpus berita berbahasa Indonesia.
-- **Jurnalis dan analis media** yang memantau intensitas pemberitaan sebuah isu pada berbagai portal.
-- **Praktisi humas dan komunikasi** yang ingin melihat seberapa sering sebuah topik muncul dan di portal mana.
-- **Masyarakat umum** yang ingin memahami pola pemberitaan online.
+Produk data ini dirancang sebagai dashboard interaktif untuk mengeksplorasi korpus berita dari tujuh portal. Pengguna dapat memahami distribusi artikel menurut periode, portal, dan rubrik, melihat kata kunci dominan, serta menelusuri sumber berita secara terbatas. Analisis didasarkan pada artikel yang ada dalam korpus, bukan keseluruhan berita di Indonesia.
 
-### 1.3 Nilai Tambah & Wawasan Utama
-Setelah berinteraksi dengan dashboard, pengguna dapat:
-1. Mengetahui **portal dan hari dengan volume pemberitaan tertinggi**, serta lonjakan yang menandai peristiwa besar.
-2. Membandingkan **gaya pemberitaan antarportal** (jumlah artikel, panjang artikel, jam terbit favorit).
-3. Menemukan **kata kunci dan frasa dominan** per portal atau per periode.
-4. Melacak **tren kemunculan sebuah kata kunci** (misalnya isu tertentu) dari hari ke hari.
-5. Menelusuri artikel yang relevan lewat pencarian, lalu membuka sumber aslinya, dan mengunduh ringkasan hasil filter.
+### 1.2 Target pengguna
 
----
+- Mahasiswa dan peneliti media, komunikasi, atau NLP yang membutuhkan eksplorasi korpus berita Indonesia.
+- Jurnalis, analis media, dan praktisi humas yang membandingkan volume dan fokus pemberitaan antarportal.
+- Masyarakat umum yang ingin memahami pola pemberitaan dari data yang tersedia.
+
+### 1.3 Pertanyaan analitik
+
+1. Portal mana yang paling banyak berkontribusi pada dataset?
+2. Bagaimana volume artikel pada tanggal yang teramati dan apakah ada konsentrasi periode tertentu?
+3. Bagaimana distribusi rubrik berita dan variasinya antarportal?
+4. Bagaimana distribusi panjang artikel dan jam publikasi antarportal?
+5. Kata kunci apa yang dominan pada rubrik atau portal tertentu, dan bagaimana kinerja model klasifikasi rubrik berbasis teks?
 
 ## 2. Sumber Dataset & Skala Data
 
 | Parameter | Keterangan |
 |-----------|------------|
-| **Nama Dataset** | `iqballx/indonesian_news_datasets` (Hugging Face), berkas `data.csv` |
-| **Sumber Resmi** | [https://huggingface.co/datasets/iqballx/indonesian_news_datasets](https://huggingface.co/datasets/iqballx/indonesian_news_datasets); lisensi cc-by-nc-4.0 (non-komersial). Hak cipta tiap artikel tetap milik portal asalnya |
-| **Format Awal** | CSV (berkas `data.csv`), dikonversi oleh `src/download_data.py` menjadi Parquet |
-| **Ukuran Data** | **738 MB** (berkas `data.csv` mentah), memenuhi syarat >500 MB. Ukuran ini sebagian besar berasal dari kolom `embedding` (vektor numerik per artikel); jumlah artikelnya sekitar 32,7 ribu. Jumlah baris pasti dicatat di `data/README.md` setelah dihitung |
-| **Dimensi Waktu / Temporal** | Artikel bertanggal sekitar Maret–April 2023 (rentang pasti dikonfirmasi setelah data dihitung), dengan cap waktu per artikel |
-| **Fitur / Kolom Kunci** | `id`, `source`, `title`, `url`, `content`, `date`, `summary` (kolom `embedding`, `image`, `created_at`, `updated_at` tidak dipakai di dashboard) |
+| Nama dataset | `iqballx/indonesian_news_datasets`, file `data.csv` |
+| Sumber | [Dataset card Hugging Face](https://huggingface.co/datasets/iqballx/indonesian_news_datasets), [file mentah](https://huggingface.co/datasets/iqballx/indonesian_news_datasets/blob/main/data.csv) |
+| Lisensi sumber | CC BY-NC 4.0, hak cipta artikel tetap pada pemegang hak masing-masing |
+| Skala | 32.735 artikel, 11 kolom, 737.915.204 byte (737,92 MB) |
+| Waktu publikasi (UTC) | 10 Agustus 2018 – 11 April 2023; 41 hari kalender teramati dan tidak kontinu |
+| Cakupan | 7 portal: Kumparan, Okezone, CNBC Indonesia, Suara, CNN Indonesia, Tempo, JawaPos |
+| Kolom utama | `id`, `source`, `title`, `url`, `content`, `date`, `summary` |
+| Audit | [Profil data mentah](../data/profile_raw.json) dan [panduan dataset](../data/README.md) |
 
-**Sumber berita:** Tempo, CNN Indonesia, CNBC Indonesia, Okezone, Suara, Kumparan, dan JawaPos.
+File CSV telah diperiksa hingga seluruh baris; SHA-256 sesuai snapshot sumber. Terdapat 441 isi artikel kosong, 160 URL gambar kosong, dan 10 ringkasan kosong. ID serta URL tidak kosong dan tidak berulang pada file mentah. Distribusi bulan UTC: Agustus 2018 satu artikel, Maret 2023 sebanyak 21.223, dan April 2023 sebanyak 11.511. Satu artikel 2018 akan diperiksa pada tahap pembersihan; tidak dihapus tanpa alasan.
 
-**Catatan skala:** selain berukuran 738 MB, teks lengkap puluhan ribu artikel setara jutaan kata sehingga pemrosesan teks (tokenisasi dan penghitungan frekuensi kata) tetap memerlukan mesin analitik kolumnar seperti DuckDB. Setelah kolom `embedding` dibuang, data yang dipakai dashboard menjadi jauh lebih ringkas, dan hal ini sengaja dilakukan agar aplikasi cepat dan muat di HuggingFace Spaces.
+**Skala data:** syarat ukuran mentah >500 MB terpenuhi, tetapi payload kolom embedding menyumbang 86,12% byte CSV. Kolom itu tidak diperlukan untuk dashboard dan akan dibuang pada konversi agar output efisien. Ukuran Parquet dilaporkan setelah konversi; perlu konfirmasi dosen jika ukuran minimum juga diterapkan pada data olahan.
 
-**Catatan kualitas data:** dataset hanya mencakup rentang waktu pendek dan 7 portal, sehingga hasil tidak mewakili seluruh pemberitaan Indonesia. Kolom `summary` dibuat otomatis dengan model bahasa dan bukan tulisan redaksi.
-
----
+**Metadata kategori:** sumber berita dan waktu sudah tersedia, tetapi dataset tidak memiliki label rubrik eksplisit. Pada Phase 2, domain/subdomain dan segmen URL yang telah diperiksa akan digunakan untuk memetakan rubrik sumber (contohnya `bisnis.tempo.co`, `economy.okezone.com`, atau segmen `ekonomi` dan `nasional`). Aturan dan cakupannya didokumentasikan. Artikel yang tidak cocok menjadi tidak terpetakan; label rubrik asal bukan anotasi manual topik artikel.
 
 ## 3. Diagram Arsitektur Data & Aliran Informasi
 
 ```mermaid
 flowchart TD
-    S[Hugging Face Datasets<br/>iqballx/indonesian_news_datasets data.csv 738 MB] -->|src/download_data.py<br/>unduh sekali| R[data/raw/data.csv<br/>CSV mentah, tidak dikomit]
-    R -->|DuckDB read_csv<br/>buang kolom embedding, rapikan tipe data| P[Parquet ringkas<br/>data/berita_parquet/berita.parquet]
-    P --> A[DuckDB In-Process Analytics Engine<br/>read_parquet]
-    A -->|Agregasi SQL<br/>per hari, sumber, jam, kata| B[Polars Transformation<br/>moving average, pivot, filter stopword]
-    B -->|Hasil ringkas terstruktur| C[Streamlit Caching Layer @st.cache_data]
-    C --> D[Interactive UI Controls<br/>Sidebar Widgets dan Date Pickers]
-    D --> E[Plotly Express Charts dan Tabel]
-    E --> F[HuggingFace Spaces Live Web App<br/>Docker, port 8501]
+    S["Hugging Face: data.csv (737,92 MB)"] --> R["CSV mentah lokal, tidak di-commit"]
+    R --> D["DuckDB: baca CSV, validasi, bersihkan, ekstraksi metadata"]
+    D --> P["Parquet lokal: metadata dan fitur turunan"]
+    P --> N["NLP offline: kata kunci, TF-IDF, klasifikasi dan evaluasi"]
+    N --> O["Parquet olahan minimum dan tabel agregat"]
+    O --> H["Hugging Face Datasets: publikasi data olahan"]
+    H -->|"read_parquet hf://"| Q["DuckDB: kueri SQL berparameter"]
+    P -.->|"uji lokal"| Q
+    Q --> T["Polars: transformasi hasil ringkas"]
+    T --> C["Streamlit cache_data / cache_resource"]
+    C --> U["Filter, KPI, grafik Plotly, insight"]
+    U --> W["Streamlit Community Cloud"]
+    G["GitHub: branch fitur, PR, lint dan pytest"] -->|"merge main"| W
 ```
 
-Alur singkat: CSV mentah diunduh sekali, kolom `embedding` yang berat dibuang, dan hasilnya disimpan sebagai Parquet kolumnar. Setiap interaksi pengguna dijawab oleh kueri DuckDB atas Parquet tersebut, hasilnya diolah Polars, di-cache Streamlit, lalu digambar dengan Plotly.
+Pemrosesan teks dan evaluasi model dilakukan offline. Aplikasi production membaca Parquet olahan dari Hugging Face menggunakan DuckDB, bukan membaca raw CSV atau melatih model saat pengguna mengubah filter. Dockerfile dipertahankan untuk reprodusibilitas lokal, bukan sebagai metode deployment Streamlit Cloud.
 
----
+## 4. Rencana Pemrosesan Data, Analitik, dan Caching
 
-## 4. Rencana Pemrosesan Data & Strategi Caching
+### 4.1 DuckDB (SQL engine)
 
-### 4.1 Peran DuckDB (SQL Engine)
-- **Cara membaca data:** `read_csv` untuk konversi awal (dengan penanganan teks multibaris), lalu `read_parquet('data/berita_parquet/*.parquet')` untuk seluruh kueri dashboard.
-- **Operasi berat yang didelegasikan ke DuckDB:**
-  - Agregasi jumlah artikel per hari, minggu, dan sumber (`date_trunc`, `GROUP BY`).
-  - Distribusi panjang artikel dan jam terbit (heatmap jam × hari).
-  - Penghitungan frekuensi kata: `string_split` dan `unnest` pada kolom isi, disaring dengan daftar stopword bahasa Indonesia.
-  - Tren kata kunci: jumlah artikel per hari yang memuat kata tertentu (`ILIKE`).
-  - `SUMMARIZE` untuk profil cepat kualitas data dan nilai hilang.
+- Membaca `data/raw/data.csv` dengan penanganan CSV bertanda kutip dan teks multibaris; memilih kolom yang diperlukan, menghindari materialisasi embedding.
+- Mengonversi tanggal ke tipe timestamp UTC, normalisasi portal dan string, menandai nilai kosong, memvalidasi ID/URL, serta memeriksa duplikat sebelum ekspor Parquet.
+- Mengekstraksi rubrik dari aturan domain/segmen URL, memisahkan label yang tidak dapat dipastikan.
+- Menyusun kueri berparameter (`?`) untuk agregasi berdasarkan tanggal, portal, kategori dan filter lain; tidak menyisipkan masukan pengguna langsung ke SQL.
+- Menghitung statistik dan kualitas data serta menyimpan output olahan yang diperlukan saja.
 
-### 4.2 Peran Polars (Transformasi Data)
-- Merapikan hasil agregasi (tipe tanggal, zona waktu WIB) dan membuat kolom turunan (`tanggal`, `jam`, `hari`).
-- Menghitung **rata-rata bergerak** 7 hari pada deret volume harian.
-- Membuat *pivot* jam × hari untuk heatmap serta *top-N* kata per portal.
-- Opsional: pengelompokan topik sederhana (TF-IDF dan KMeans dengan scikit-learn) atas sampel artikel.
+### 4.2 Polars untuk transformasi
 
-### 4.3 Strategi Optimasi Memori & Caching Streamlit
-- Setiap fungsi kueri berat dibungkus `@st.cache_data` dengan parameter filter sebagai kunci cache.
-- **Teks mentah seluruh artikel tidak disimpan di `st.session_state`.** Yang masuk ke UI hanya hasil agregasi dan cuplikan hasil pencarian terbatas (misalnya 100 baris).
-- Koneksi DuckDB dibuat sekali dengan `@st.cache_resource`.
-- Kolom `embedding` dibuang saat konversi sehingga Parquet jauh lebih kecil daripada CSV mentah.
-- File data (`*.parquet`, `*.csv`, `data/raw/`) diabaikan oleh `.gitignore` dan tidak dikomit ke GitHub. Cara menyediakan data di Spaces (unduh saat container pertama berjalan, atau dari HuggingFace Dataset repo tim) diputuskan dan diuji pada Phase 2.
+- Membentuk tabel ringkas untuk KPI, pivot, distribusi jam/hari, dan kontribusi antarportal.
+- Melakukan transformasi data secara lazy atau pada hasil agregasi agar memori terjaga.
+- Tidak mengisi hari yang tidak teramati sebagai nol tanpa dasar. Grafik menampilkan tanggal teramati dan memberi penanda celah. Waktu UTC konsisten; jika ditampilkan sebagai WIB, zona waktu akan dilabeli jelas.
 
----
+### 4.3 Analitik lanjutan (rencana Phase 2)
 
-## 5. Rencana Tampilan Dashboard (Wireframe & Fitur UI)
+Membangun klasifikasi teks biner untuk rubrik ekonomi/bisnis vs nasional/berita umum, menggunakan label lemah yang diturunkan dari rubrik URL dengan aturan terdokumentasi. Label lain atau tidak terpetakan tidak digunakan sebagai target untuk eksperimen tersebut.
 
-1. **Header & Key Metrics KPI:**
-   - 4 kartu metrik: total artikel terfilter, jumlah portal, rata-rata panjang artikel (kata), dan hari dengan artikel terbanyak.
-2. **Filter Interaktif (Sidebar):**
-   - Pemilihan portal (multiselect), slider rentang tanggal, granularitas (hari/minggu), dan kolom input kata kunci.
-3. **Panel Visualisasi Utama:**
-   - **Tab 1 — Tren Volume:** line chart jumlah artikel per hari per portal dengan range slider dan rata-rata bergerak 7 hari.
-   - **Tab 2 — Perbandingan Portal:** bar chart jumlah artikel per portal, box plot panjang artikel, dan heatmap jam × hari terbit.
-   - **Tab 3 — Kata Kunci:** kata dan frasa teratas per portal atau periode, serta grafik tren kemunculan kata kunci yang diketik pengguna.
-   - **Tab 4 — Cari Artikel:** pencarian di judul dan ringkasan, tabel hasil (judul, portal, tanggal, tautan sumber), dan tombol unduh CSV hasil filter. Teks lengkap artikel tidak ditampilkan ulang.
-4. **Keterangan Sumber:** nama dataset, lisensi cc-by-nc-4.0, dan catatan bahwa hak cipta artikel milik portal asal.
+- Masukan model: teks judul dan/atau isi yang tersedia, setelah normalisasi dan pembersihan; URL, nama portal, label rubrik, dan metadata yang secara langsung menentukan label tidak digunakan sebagai fitur.
+- TF-IDF berdimensi terbatas dan Logistic Regression sebagai model awal, dibandingkan dengan baseline kelas mayoritas; pemrosesan sparse untuk hemat memori.
+- Bagi data latih dan uji secara stratified dengan seed tercatat setelah pemeriksaan artikel mirip; bila cakupan kelas memungkinkan, evaluasi tambahan pada portal yang ditahan agar pengaruh gaya portal dapat diperiksa.
+- TF-IDF di-fit hanya pada data latih. Laporkan distribusi kelas, jumlah data, accuracy, precision, recall, macro-F1, dan confusion matrix pada data uji.
+- Hasil evaluasi mengukur kesesuaian dengan label lemah rubrik sumber, bukan kebenaran topik hasil anotasi manusia. Tidak mengklaim akurasi yang belum diukur.
 
----
+Kata kunci dihitung secara offline dengan pembersihan teks, stopword Indonesia, dan agregasi frekuensi dokumen, lalu disimpan ke Parquet. Mengingat cakupan waktu terbatas dan tidak kontinu, forecasting jangka panjang tidak dipilih sebagai analitik utama.
 
-## 6. Pembagian Tugas & Tanggung Jawab Anggota Tim
+### 4.4 Optimasi memori, caching, dan publikasi
 
-| Anggota Tim | Tanggung Jawab Utama di Phase 1 - 4 |
-|-------------|-------------------------------------|
-| Mahasiswa 1 | Desain arsitektur, data pipeline (`src/download_data.py`, konversi Parquet), dan integrasi Dockerfile |
-| Mahasiswa 2 | Penyusunan kueri analitik DuckDB (`src/queries.py`), frekuensi kata, dan optimasi Parquet |
-| Mahasiswa 3 | Desain antarmuka Streamlit, visualisasi Plotly, dan deployment ke HF Spaces |
+- Raw CSV dan embedding tidak dimuat oleh Streamlit. DuckDB digunakan sebagai engine agregasi, dengan hasil kueri berukuran terbatas; Polars digunakan setelah agregasi.
+- Gunakan `@st.cache_data` untuk hasil kueri dengan filter sebagai bagian kunci cache, dan resource koneksi yang dikelola dengan aman (hindari transaksi paralel pada satu koneksi).
+- Simpan raw CSV lokal dan Parquet olahan pada Hugging Face Datasets; aplikasi cloud membaca melalui `hf://`. Tidak menyimpan token pada repository.
+- Batasi data yang dipublikasikan pada metadata yang perlu, tautan sumber, fitur turunan dan agregat. Teks lengkap, embedding, data pribadi yang tidak perlu, serta token tidak dipublikasikan.
 
-Nama lengkap, NIM, dan akun GitHub masing-masing anggota tercantum di `identitas.md`.
+## 5. Rencana Dashboard
 
----
+- **Filter sidebar:** portal, rentang tanggal, kategori, dan pemilihan kata kunci yang telah diproses offline.
+- **KPI:** artikel terfilter, jumlah portal, rata-rata panjang artikel yang isinya tersedia, dan jumlah hari teramati.
+- **Tab Tren:** line chart volume artikel pada hari teramati dan tren kata kunci jika cakupan cukup.
+- **Tab Portal & Kategori:** bar chart jumlah artikel, stacked bar rubrik per portal, box plot panjang artikel, heatmap jam/hari.
+- **Tab Kata Kunci & Model:** bar chart frekuensi dokumen per kata kunci, confusion matrix dan metrik klasifikasi hasil offline.
+- **Tab Eksplorasi:** tabel metadata yang relevan dan tautan ke sumber asli, tanpa menampilkan ulang isi lengkap; ekspor hasil agregasi bila sesuai kebijakan data.
+- Minimal enam grafik, tiga jenis grafik, tiga widget filter, lima narasi insight berdasarkan angka aktual, serta pesan ketika hasil filter kosong.
+
+## 6. Pembagian Tugas & Tanggung Jawab
+
+| Peran | Pelaksana | Tanggung jawab |
+|-------|-----------|----------------|
+| Data Backend | Rizqullah Zuhayr Alfito Khan | Audit data, pipeline DuckDB/Polars, Parquet, analitik lanjutan, evaluasi, tests, Hugging Face Datasets |
+| Aplikasi Frontend | Rizqullah Zuhayr Alfito Khan | Streamlit, filter, caching, KPI, chart, narasi insight |
+| Repo & Deploy Maintainer | Rizqullah Zuhayr Alfito Khan | Branch fitur, PR, CI/CD, Docker, deployment, README, keep-alive, release |
+
+Pengerjaan individu sesuai ketentuan rubrik; ketiga peran dipegang oleh mahasiswa yang sama. Detail nama, NIM, dan akun GitHub tercatat dalam [identitas.md](../identitas.md).
 
 ## 7. Risiko dan Mitigasi
 
 | Risiko | Mitigasi |
 |--------|----------|
-| Ukuran 738 MB sebagian besar berasal dari kolom `embedding`, bukan dari banyaknya baris | Dinyatakan terbuka di dokumen ini; ukuran data yang dipakai aplikasi dilaporkan terpisah setelah kolom `embedding` dibuang; skala pemrosesan teks dijelaskan pada bagian 2 |
-| Teks artikel multibaris merusak pembacaan CSV | Memakai `read_csv` DuckDB dengan penanganan kutip dan multibaris, diuji pada Phase 2 |
-| Dataset punya dua berkas dengan skema berbeda | Hanya `data.csv` yang dipakai; berkas `data_with_nomic_embeddings.csv` diabaikan |
-| Hak cipta artikel milik portal | Dashboard hanya menampilkan judul, ringkasan, dan tautan ke sumber asli; lisensi non-komersial dicantumkan |
-| Rentang waktu pendek dan hanya 7 portal | Dicatat sebagai keterbatasan di dashboard; kesimpulan tidak digeneralisasi ke seluruh media Indonesia |
+| Ukuran mentah dominan embedding dan Parquet olahan berpotensi jauh lebih kecil | Laporkan ukuran mentah/olahan dengan jelas, tidak menggandakan data, konfirmasi dosen jika perlu |
+| CSV berisi teks multibaris dan tanda kutip | Audit streaming dan konversi dengan parser CSV yang benar; uji data multibaris |
+| Dua file dataset memiliki skema berbeda | Hanya memakai data.csv dan memeriksa SHA-256 serta skema |
+| Teks kosong dan artikel mirip | Aturan null sesuai kebutuhan metrik, inspeksi duplikasi ID/URL/judul sebelum split model |
+| Rubrik URL adalah label lemah | Dokumentasikan mapping, cakupan, label tidak terpetakan dan batas interpretasi metrik |
+| Cakupan waktu dan portal tidak representatif | Tampilkan celah waktu dan batas generalisasi; tidak menyamakan data tidak tersedia dengan nol |
+| Data pribadi dan hak cipta | Gunakan data secara nonkomersial, atribusi sumber, kurangi kolom yang dipublikasikan, agregasi, hindari teks lengkap |
+| RAM terbatas / token terekspos | Parquet + pushdown/projection, caching, kueri berparameter, rahasia melalui Secrets |
+| Pengerjaan individu | Semua peran tetap dikerjakan; PR, status check, commit bertahap, dan bukti evaluasi yang nyata (tidak membuat review palsu) |
+
+## 8. Status checkpoint
+
+Phase 1 mencakup identitas, pitch, arsitektur, sumber, dan audit data mentah. Hasil audit dan test profil tersedia di repo. Pipeline konversi, query engine berita, model, dashboard, deployment, insight final, dan video merupakan tahapan lanjutan, bukan hasil yang sudah selesai.

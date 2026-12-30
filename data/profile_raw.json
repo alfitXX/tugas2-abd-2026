@@ -1,0 +1,61 @@
+{
+  "source_dataset": "iqballx/indonesian_news_datasets",
+  "source_file": "data.csv",
+  "file_size_bytes": 737915204,
+  "sha256": "cdde95f6de7c2f6a2af5d52df532f934f5ddb7381a59b3d1f99e7a475deadcbb",
+  "matches_reference_sha256": true,
+  "column_count": 11,
+  "columns": [
+    "id",
+    "source",
+    "title",
+    "image",
+    "url",
+    "content",
+    "date",
+    "embedding",
+    "created_at",
+    "updated_at",
+    "summary"
+  ],
+  "row_count": 32735,
+  "source_counts": {
+    "cnbcindonesia": 4691,
+    "cnnindonesia": 3738,
+    "jawapos": 1015,
+    "kumparan": 8579,
+    "okezone": 7066,
+    "suara": 4004,
+    "tempo": 3642
+  },
+  "unique_source_count": 7,
+  "earliest_date_utc": "2018-08-10T05:11:58+00:00",
+  "latest_date_utc": "2023-04-11T20:13:25+00:00",
+  "observed_day_count_utc": 41,
+  "monthly_counts_utc": {
+    "2018-08": 1,
+    "2023-03": 21223,
+    "2023-04": 11511
+  },
+  "malformed_row_count": 0,
+  "invalid_date_count": 0,
+  "missing_or_blank_counts": {
+    "id": 0,
+    "source": 0,
+    "title": 0,
+    "image": 160,
+    "url": 0,
+    "content": 441,
+    "date": 0,
+    "embedding": 0,
+    "created_at": 0,
+    "updated_at": 0,
+    "summary": 10
+  },
+  "unique_nonempty_ids": 32735,
+  "duplicate_id_rows": 0,
+  "unique_nonempty_urls": 32735,
+  "duplicate_url_rows": 0,
+  "embedding_utf8_payload_bytes": 635514420,
+  "embedding_payload_pct_of_raw_bytes": 86.12
+}
