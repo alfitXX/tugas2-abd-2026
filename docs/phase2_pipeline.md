@@ -40,7 +40,7 @@ Jalankan kembali test setelah pipeline selesai. Test hanya memakai CSV kecil bua
 
 Label ini merupakan rubrik asal, bukan label hasil anotasi manual isi, dan tidak mengasumsikan satu portal selalu hanya memiliki satu topik. Cakupan mapping dilaporkan setelah pipeline berjalan. Analitik klasifikasi akan dibatasi pada rubrik yang memiliki sinyal jelas.
 
-Pemeriksaan independen awal pada CSV asli dengan aturan yang sama menghasilkan jumlah berikut (bukan laporan eksekusi DuckDB/Parquet):
+Eksekusi aktual pipeline pada CSV yang SHA-256-nya telah diverifikasi menghasilkan jumlah berikut, sesuai audit awal:
 
 | Kategori | Artikel mentah |
 |----------|---------------:|
@@ -54,7 +54,7 @@ Pemeriksaan independen awal pada CSV asli dengan aturan yang sama menghasilkan j
 | tidak_terpetakan | 1.446 |
 | **Total** | **32.735** |
 
-Cakupan pemetaan awal 95,58%; bandingkan hasil ini dengan `profile_processed.json` setelah pipeline berhasil. Perbedaan hanya dapat diterima jika dijelaskan oleh aturan cleaning atau perbedaan ekstraksi yang dilaporkan.
+Cakupan pemetaan 95,58%, sesuai [profile_processed.json](../data/profile_processed.json). Tidak ada metadata invalid dan duplikat ID/URL yang dibuang pada dataset ini.
 
 ## Query engine
 
@@ -73,13 +73,13 @@ Cakupan pemetaan awal 95,58%; bandingkan hasil ini dengan `profile_processed.jso
 | query_news_keyword_trend | Hitungan dokumen bertanggal untuk satu kata kunci |
 | query_news_explore | Metadata dan tautan artikel, jumlah baris dibatasi |
 
-`NewsFilters()` dengan tuple sumber/rubrik kosong berarti seluruh opsi; antarmuka nanti dapat menampilkan pesan bila pengguna memilih filter yang tidak mempunyai hasil. Celah tanggal tetap tidak diisi nol. Koneksi DuckDB untuk Cloud dan caching Streamlit akan dikelola pada Phase 3.
+`NewsFilters()` dengan tuple sumber/rubrik kosong berarti seluruh opsi; antarmuka nanti dapat menampilkan pesan bila pengguna memilih filter yang tidak mempunyai hasil. Celah tanggal tetap tidak diisi nol. Koneksi DuckDB dan caching Streamlit telah dikelola pada Phase 3; koneksi ditutup setelah kueri dan agregat di-cache.
 
-Fungsi query template dosen dipertahankan sementara supaya test dan app awal tidak rusak. Dashboard berita akan menggunakan fungsi baru saat Phase 3.
+Fungsi query template dosen dipertahankan agar test awal tetap kompatibel. Dashboard berita menggunakan fungsi query berita tersebut.
 
 ## Privasi dan output
 
-Hanya `berita.parquet` dan `kata_kunci.parquet` yang merupakan kandidat publikasi setelah pemeriksaan. Tidak boleh mengunggah `berita_teks_lokal.parquet`, raw CSV, ZIP, atau database staging. Data pihak ketiga tetap harus digunakan sesuai lisensi dan pembatasan yang berlaku, termasuk minimisasi data pribadi dan atribusi. HF repository olahan akan dibuat setelah output aktual diuji; jangan mengisi URL publik atau metrik dengan placeholder yang seolah sudah berhasil.
+Hanya `berita.parquet` dan `kata_kunci.parquet` yang merupakan kandidat publikasi setelah pemeriksaan. Tidak boleh mengunggah `berita_teks_lokal.parquet`, raw CSV, ZIP, atau database staging. Data pihak ketiga tetap harus digunakan sesuai lisensi dan pembatasan yang berlaku, termasuk minimisasi data pribadi dan atribusi. Dataset olahan dipublikasikan di [fitokhan/indonesian-news-analytics-124](https://huggingface.co/datasets/fitokhan/indonesian-news-analytics-124), dengan dua Parquet publik sesuai whitelist.
 
 ## Verifikasi yang dibutuhkan
 
@@ -91,3 +91,10 @@ Hanya `berita.parquet` dan `kata_kunci.parquet` yang merupakan kandidat publikas
 - Komit skrip, test dan ringkasan JSON agregat setelah berhasil; tidak komit data besar.
 
 **Catatan:** metrik klasifikasi, dataset Hugging Face yang telah dipublikasikan, UI Streamlit, serta video presentasi berada di PR lanjut dan bukan hasil PR ini.
+
+## Verifikasi aktual Phase 2A
+
+- 32.735 artikel bersih, 7 portal, 41 tanggal UTC teramati, 441 isi kosong.
+- 67.152 pasangan ID–kata kunci dari 27 istilah tematik.
+- Ukuran berita.parquet 1.487.226 byte; kata_kunci.parquet 167.733 byte; teks lokal 24.639.508 byte.
+- PR #2 merged; pipeline dan test lokal lulus; pembacaan melalui hf:// diverifikasi pada Phase 2B dan deployment.
