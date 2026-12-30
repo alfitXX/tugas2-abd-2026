@@ -1,0 +1,76 @@
+{
+  "source_sha256": "cdde95f6de7c2f6a2af5d52df532f934f5ddb7381a59b3d1f99e7a475deadcbb",
+  "matches_reference_sha256": true,
+  "raw_size_bytes": 737915204,
+  "raw_rows": 32735,
+  "invalid_metadata_rows_removed": 0,
+  "duplicate_id_or_url_rows_removed": 0,
+  "clean_rows": 32735,
+  "unique_ids": 32735,
+  "unique_urls": 32735,
+  "date_min_utc": "2018-08-10T05:11:58Z",
+  "date_max_utc": "2023-04-11T20:13:25Z",
+  "observed_days_utc": 41,
+  "missing_content_rows": 441,
+  "category_counts": {
+    "ekonomi_bisnis": 8954,
+    "gaya_hidup": 208,
+    "hiburan": 312,
+    "nasional_umum": 19540,
+    "olahraga": 412,
+    "otomotif": 178,
+    "regional": 1685,
+    "tidak_terpetakan": 1446
+  },
+  "source_counts": {
+    "cnbcindonesia": 4691,
+    "cnnindonesia": 3738,
+    "jawapos": 1015,
+    "kumparan": 8579,
+    "okezone": 7066,
+    "suara": 4004,
+    "tempo": 3642
+  },
+  "keyword_document_pairs": 67152,
+  "keyword_vocabulary": [
+    "anggaran",
+    "bank",
+    "bisnis",
+    "bursa",
+    "daerah",
+    "ekonomi",
+    "energi",
+    "harga",
+    "hukum",
+    "inflasi",
+    "investasi",
+    "kesehatan",
+    "keuangan",
+    "lingkungan",
+    "modal",
+    "olahraga",
+    "pajak",
+    "pasar",
+    "pekerjaan",
+    "pemerintah",
+    "pendidikan",
+    "perdagangan",
+    "politik",
+    "rupiah",
+    "saham",
+    "teknologi",
+    "transportasi"
+  ],
+  "output_size_bytes": {
+    "berita.parquet": 1487226,
+    "kata_kunci.parquet": 167733,
+    "berita_teks_lokal.parquet": 24639508
+  },
+  "public_files": [
+    "berita.parquet",
+    "kata_kunci.parquet"
+  ],
+  "local_only_files": [
+    "berita_teks_lokal.parquet"
+  ]
+}

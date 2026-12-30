@@ -84,11 +84,44 @@ Jangan gunakan `data_with_nomic_embeddings.csv`: skema berbeda dan audit ini dib
 
 Fitur turunan yang direncanakan: `kategori` (rubrik portal berdasarkan domain/segmen URL yang terverifikasi), `panjang_kata` (token teks; null jika isi tidak tersedia), serta hasil pengolahan kata kunci dan klasifikasi offline. Kategori yang tidak dapat dipetakan diberi label tidak terpetakan, bukan diisi secara acak.
 
-## 5. Output Phase 2 dan batas publikasi
 
-- Raw CSV tetap lokal; output olahan Parquet ditargetkan pada `data/processed/berita.parquet` beserta tabel agregasi kata kunci dan hasil evaluasi.
-- Pipeline DuckDB/Polars, ukuran Parquet, jumlah baris bersih, cakupan kategori, aturan null/duplikat, dan link Hugging Face olahan akan dicatat setelah benar-benar dihasilkan.
-- Dataset publik meminimalkan kolom: metadata yang diperlukan, fitur turunan, tautan sumber, serta agregat; tidak menyertakan teks lengkap atau embedding. Periksa risiko data pribadi dan hak cipta sebelum publikasi.
-- Jangan commit CSV/ZIP/Parquet atau file token. `data/profile_raw.json` hanya berisi statistik agregat dan hash, sehingga dapat dikomit.
+## 5. Pipeline Phase 2A
 
-**Status Phase 1:** sumber dan data mentah sudah diverifikasi. Konversi Parquet, klasifikasi, dan publikasi olahan belum dilaksanakan; semuanya merupakan deliverable Phase 2.
+Setelah CSV berada di `data/raw/data.csv`, jalankan:
+
+```powershell
+python src/download_data.py --lewati-unduh
+```
+
+Jika belum diekstrak dan ZIP berada di `data/raw/data.zip`:
+
+```powershell
+python src/download_data.py --raw-zip data/raw/data.zip
+```
+
+Skrip memeriksa SHA-256 file sumber, membaca CSV dengan DuckDB, hanya memilih kolom yang diperlukan, membersihkan metadata, menangani ID/URL duplikat, mengekstrak rubrik URL, menghitung panjang kata dan frekuensi dokumen kata kunci, lalu menulis Parquet terkompresi. Polars lazy scan menghitung audit hasil olahan tanpa membaca teks lokal.
+
+| Output | Peruntukan |
+|--------|------------|
+| `data/processed/berita.parquet` | Metadata artikel dan fitur turunan; kandidat dataset publik |
+| `data/processed/kata_kunci.parquet` | Pasangan ID dan kata kunci tematik, unik per artikel; kandidat dataset publik |
+| `data/processed/berita_teks_lokal.parquet` | Judul dan isi untuk analisis/model lokal; **dilarang dipublikasikan** |
+| `data/profile_processed.json` | Ringkasan audit dan ukuran output setelah pipeline berhasil; boleh di-commit |
+
+### Skema Parquet publik
+
+| Kolom | Tipe | Makna |
+|-------|------|-------|
+| id | String | ID unik artikel |
+| sumber | String | Portal berita |
+| tanggal | Timestamp (UTC, tanpa offset tersimpan) | Cap waktu yang sudah dikonversi ke UTC |
+| kategori | String | Rubrik sumber hasil mapping URL |
+| url | String | Tautan ke artikel asli |
+| panjang_kata | Int | Jumlah token huruf/angka pada isi; NULL jika isi kosong |
+| memiliki_isi | Boolean | Ketersediaan isi artikel |
+
+`kata_kunci.parquet` memiliki dua kolom: `id` dan `kata_kunci`. Satu artikel hanya dihitung sekali untuk satu kata kunci; kosakata tematik didefinisikan di skrip. Data tidak berisi teks artikel bebas.
+
+Pemetaan kategori, penanganan kualitas data, dan API kueri dijelaskan di [dokumen pipeline](../docs/phase2_pipeline.md).
+
+**Status:** kode pipeline dan query engine sudah disiapkan, tetapi angka Parquet harus berasal dari eksekusi CSV asli dan test yang berhasil. Hasil model, publikasi Hugging Face, dan deployment belum dinyatakan selesai. Jangan commit file CSV, ZIP, Parquet, database sementara, atau token.

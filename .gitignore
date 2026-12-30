@@ -27,3 +27,9 @@ data/processed/
 # OS
 .DS_Store
 Thumbs.db
+
+# Database sementara dan data privat pipeline berita
+data/abd_work_*/
+*.duckdb
+*.duckdb.wal
+*.part
