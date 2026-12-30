@@ -27,7 +27,7 @@ Pengerjaan individu sesuai ketentuan rubrik. Rincian tanggung jawab ada di [iden
 | Hari teramati (UTC) | 41, tidak kontinu |
 | Lisensi yang dicantumkan sumber | CC BY-NC 4.0 |
 
-Syarat ukuran mentah >500 MB terpenuhi, tetapi 86,12% byte mentah berasal dari nilai embedding. Ukuran output Parquet akan dilaporkan setelah konversi; jika syarat ukuran berlaku untuk olahan, perlu konfirmasi dosen. Rencana penambahan rubrik dari metadata URL dan pemrosesan tanpa mengubah data asli dijelaskan di [arsitektur](docs/architecture.md).
+Syarat ukuran mentah >500 MB terpenuhi, tetapi 86,12% byte mentah berasal dari nilai embedding. Ukuran dua Parquet publik adalah 1.654.959 byte; jika syarat ukuran berlaku untuk olahan, perlu konfirmasi dosen. Rencana penambahan rubrik dari metadata URL dan pemrosesan tanpa mengubah data asli dijelaskan di [arsitektur](docs/architecture.md).
 
 Bukti: [profil data mentah (JSON)](data/profile_raw.json) dan [panduan dataset](data/README.md).
 
@@ -35,8 +35,8 @@ Bukti: [profil data mentah (JSON)](data/profile_raw.json) dan [panduan dataset](
 
 | Fase | Deliverable | Status saat revisi ini |
 |------|-------------|------------------------|
-| Phase 1 — Pitch & Architecture | Identitas, proposal, arsitektur, audit data mentah | Dokumen dan audit disiapkan; push/merge merupakan langkah verifikasi |
-| Phase 2 — Data Pipeline & Query Engine | DuckDB/Polars, Parquet, pemetaan kategori, analitik lanjutan, test, HF Datasets | Belum selesai |
+| Phase 1 — Pitch & Architecture | Identitas, proposal, arsitektur, audit data mentah | Selesai (PR #1 merged) |
+| Phase 2 — Data Pipeline & Query Engine | DuckDB/Polars, Parquet, pemetaan kategori, analitik lanjutan, test, HF Datasets | Pipeline, model dan publikasi dataset terverifikasi lokal |
 | Phase 3 — Streamlit UI & Deploy | Filter, KPI, minimal enam grafik, minimal lima insight, GitHub Actions, Streamlit Cloud | Belum selesai |
 | Final Release & Presentasi | Dashboard production, README final, video 3–4 menit, tag v1.0 | Belum selesai |
 
@@ -78,13 +78,33 @@ python -m ruff check src app.py --select=E9,F63,F7,F82
 python -m pytest -q
 ```
 
-`app.py` dan `src/queries.py` saat ini masih merupakan template dosen, belum dashboard berita. Akan disesuaikan pada Phase 2–3. Ikuti [tutorial deploy resmi](docs/tutorial_deploy.md) saat sampai tahap deployment.
+`src/queries.py` sudah memuat query engine berita. `app.py` masih menggunakan template dosen. Akan disesuaikan pada Phase 2–3. Ikuti [tutorial deploy resmi](docs/tutorial_deploy.md) saat sampai tahap deployment.
+
+## Hasil evaluasi aktual Phase 2B
+
+Model: TF-IDF + Logistic Regression, klasifikasi dua rubrik berita.
+
+| Metrik | Hasil |
+|---|---:|
+| Data latih | 22.641 |
+| Data uji | 5.661 |
+| Accuracy | 86,89% |
+| Macro-F1 | 85,36% |
+| Macro-F1 baseline mayoritas | 40,69% |
+| Accuracy holdout CNN Indonesia | 91,07% |
+| Macro-F1 holdout CNN Indonesia | 88,51% |
+
+Target model merupakan label lemah berdasarkan rubrik URL, bukan anotasi manual topik. Evaluasi lengkap dan versi library tercatat dalam laporan model JSON.
+
+Pengujian lokal: 17 passed, 5 warnings. Pembacaan dataset Hugging Face melalui DuckDB berhasil: 32.735 artikel dan 67.152 pasangan artikel-kata kunci.
+
+Dataset publik: [https://huggingface.co/datasets/fitokhan/indonesian-news-analytics-124](https://huggingface.co/datasets/fitokhan/indonesian-news-analytics-124)
 
 ## Tautan produk data
 
 - Repository: [alfitXX/tugas2-abd-2026](https://github.com/alfitXX/tugas2-abd-2026).
 - Sumber dataset mentah: [Indonesian News Datasets](https://huggingface.co/datasets/iqballx/indonesian_news_datasets).
-- Dataset Parquet olahan Hugging Face: belum dipublikasikan (Phase 2).
+- Dataset Parquet olahan Hugging Face: [https://huggingface.co/datasets/fitokhan/indonesian-news-analytics-124](https://huggingface.co/datasets/fitokhan/indonesian-news-analytics-124).
 - Dashboard Streamlit Community Cloud: belum di-deploy (Phase 3).
 - Video presentasi 3–4 menit: belum direkam (Final Release).
 
